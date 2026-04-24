@@ -2,18 +2,18 @@ import cv2
 import mediapipe as mp
 import time
 
-# 1. Инициализация MediaPipe
+# 1. Initialize MediaPipe
 mp_drawing = mp.solutions.drawing_utils
 mp_hands = mp.solutions.hands
 
-# 2. Подключение к веб-камере
-# 0 - это обычно встроенная камера. Если у вас несколько, попробуйте 1 или 2.
+# 2. Connect to webcam
+# 0 is usually the built-in camera. If you have multiple, try 1 or 2.
 cap = cv2.VideoCapture(0)
 
-# 3. Настройка модели распознавания рук
-# static_image_mode=False - для видеопотока
-# max_num_hands=1 - отслеживать только одну руку
-# min_detection_confidence=0.5 - минимальная уверенность детектора
+# 3. Configure hand detection model
+# static_image_mode=False - for video stream
+# max_num_hands=1 - track only one hand
+# min_detection_confidence=0.5 - minimum detection confidence
 with mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=1,
@@ -22,45 +22,45 @@ with mp_hands.Hands(
     while cap.isOpened():
         success, image = cap.read()
         if not success:
-            print("Не удалось получить кадр с камеры.")
+            print("Failed to get frame from camera.")
             continue
 
-        # Отражение кадра, чтобы рука была слева, когда вы видите себя в зеркале
+        # Flip the frame so it behaves like a mirror
         image = cv2.flip(image, 1)
 
-        # Конвертация BGR в RGB (MediaPipe работает в RGB)
+        # Convert BGR to RGB (MediaPipe expects RGB)
         image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         
-        # Установка флага для оптимизации
+        # Set flag for performance
         image_rgb.flags.writeable = False
         
-        # Обработка кадра
+        # Process the frame
         results = hands.process(image_rgb)
         
-        # Возвращаем флаг обратно
+        # Restore flag
         image_rgb.flags.writeable = True
 
-        # Конвертация обратно в BGR для отображения
+        # Convert back to BGR for display
         image = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2BGR)
 
         # 4. Отрисовка скелета руки
         if results.multi_hand_landmarks:
             for hand_landmarks in results.multi_hand_landmarks:
-                # Рисуем все точки и соединения
+                # Draw landmarks and connections
                 mp_drawing.draw_landmarks(
                     image,
                     hand_landmarks,
                     mp_hands.HAND_CONNECTIONS,
                     mp_drawing.DrawingSpec(color=(255, 0, 0), thickness=2, circle_radius=2), # Точки
-                    mp_drawing.DrawingSpec(color=(0, 255, 0), thickness=2)) # Соединения
+                    mp_drawing.DrawingSpec(color=(0, 255, 0), thickness=2)) # Connections
 
-        # 5. Отображение кадра
+        # 5. Display frame
         cv2.imshow('Hand Gesture Recognizer (Sprint Day 1)', image)
 
-        # Выход по нажатию 'q'
+        # Exit on 'q' press
         if cv2.waitKey(5) & 0xFF == ord('q'):
             break
 
-# Очистка
+# Cleanup
 cap.release()
 cv2.destroyAllWindows()

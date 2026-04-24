@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="hand-gesture-submission">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/hand-gesture-submission.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

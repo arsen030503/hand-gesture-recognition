@@ -4,20 +4,20 @@ import numpy as np
 import csv
 import time
 
-# --- Настройки ---
-# 1. Задайте имя файла для сохранения данных
+# --- Settings ---
+# 1. Set the filename to save collected data
 CSV_FILE = 'coords_data.csv'
-# 2. Метка текущего собираемого жеста (0 - Кулак, 1 - Ладонь, 2 - Лайк и т.д.)
-# МЕНЯЙТЕ ЭТОТ НОМЕР ПЕРЕД СБОРОМ НОВОГО ЖЕСТА!
+# 2. Label for the gesture being collected (0 - Fist, 1 - Palm, 2 - Two, etc.)
+# CHANGE THIS NUMBER BEFORE COLLECTING A NEW GESTURE!
 CURRENT_LABEL = 0 
-# --- Конец настроек ---
+# --- End settings ---
 
 mp_drawing = mp.solutions.drawing_utils
 mp_hands = mp.solutions.hands
 
-# Создаем CSV файл и записываем заголовок
+# Create CSV file and write header
 def create_csv_header(file_name):
-    # Заголовок будет: LABEL, X0, Y0, X1, Y1, ..., X20, Y20
+    # Header will be: label, x0, y0, x1, y1, ..., x20, y20
     header = ['label']
     for i in range(21):
         header.extend([f'x{i}', f'y{i}'])
@@ -27,7 +27,7 @@ def create_csv_header(file_name):
         writer.writerow(header)
 
 create_csv_header(CSV_FILE)
-print(f"Создан файл {CSV_FILE}. Текущая метка для сбора: {CURRENT_LABEL}")
+print(f"Created file {CSV_FILE}. Current collection label: {CURRENT_LABEL}")
 
 
 with mp_hands.Hands(
@@ -50,34 +50,34 @@ with mp_hands.Hands(
         image = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2BGR)
 
         # ----------------------------------------------------
-        # --- Извлечение и сохранение данных ---
+        # --- Extract and save data ---
         # ----------------------------------------------------
         if results.multi_hand_landmarks:
             for hand_landmarks in results.multi_hand_landmarks:
                 
-                # 1. Рисуем скелет
+                # 1. Draw skeleton
                 mp_drawing.draw_landmarks(image, hand_landmarks, mp_hands.HAND_CONNECTIONS)
                 
-                # 2. Извлекаем координаты
-                row = [CURRENT_LABEL] # Первая колонка - метка
+                # 2. Extract coordinates
+                row = [CURRENT_LABEL]  # First column is the label
                 
-                # Обходим все 21 точку (0 до 20)
+                # Iterate over all 21 landmarks (0..20)
                 for landmark in hand_landmarks.landmark:
-                    # landmark.x и landmark.y - это нормализованные координаты (от 0 до 1)
+                    # landmark.x and landmark.y are normalized coordinates (0..1)
                     row.extend([landmark.x, landmark.y])
                 
-                # 3. Сохраняем строку в CSV, если нажата клавиша S
+                # 3. Save row to CSV when 's' is pressed
                 key = cv2.waitKey(5) & 0xFF
                 if key == ord('s'):
                     with open(CSV_FILE, 'a', newline='') as f:
                         writer = csv.writer(f)
                         writer.writerow(row)
                     
-                    print(f"Собрана 1 строка. Текущий жест: {CURRENT_LABEL}. Общее строк в CSV: {len(open(CSV_FILE).readlines()) - 1}")
+                    print(f"Saved 1 row. Current gesture: {CURRENT_LABEL}. Total rows in CSV: {len(open(CSV_FILE).readlines()) - 1}")
                 
         # ----------------------------------------------------
 
-        # Инструкция на экране
+        # On-screen instructions
         cv2.putText(image, f"LABEL: {CURRENT_LABEL}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2, cv2.LINE_AA)
         cv2.putText(image, "Press 'S' to save frame. Press 'q' to quit.", (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1, cv2.LINE_AA)
 
