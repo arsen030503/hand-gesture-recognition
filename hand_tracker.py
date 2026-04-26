@@ -6,14 +6,10 @@ import time
 mp_drawing = mp.solutions.drawing_utils
 mp_hands = mp.solutions.hands
 
-# 2. Connect to webcam
-# 0 is usually the built-in camera. If you have multiple, try 1 or 2.
+
 cap = cv2.VideoCapture(0)
 
-# 3. Configure hand detection model
-# static_image_mode=False - for video stream
-# max_num_hands=1 - track only one hand
-# min_detection_confidence=0.5 - minimum detection confidence
+
 with mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=1,
